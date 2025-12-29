@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 50%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #00b894;
+      color: white;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #009973;
+    }
+    .btnf {
+      margin-top: 10px;
+      background-color: #007ebd;
+    }
+    .btnf:hover{
+      background-color: #00527c;
+    }
+    .btng{
+      margin-top: 10px;
+      background-color: #c90000;
+    }
+    .btng:hover{
+      background-color: #8d0000;
+    }
+    p{
+      margin-top: 10px;
+    } 
+    .btnv{
+      background-color: #5c5c5c;
+    }
+    .btnv:hover{
+      background-color: #333;
+    }
+    .btnc{
+      display: flex;
+      gap: 15px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Editar Informações</h1>
+
+    <form id="form">
+      <label for="data">Selecione a Data</label>
+      <input type="date" id="data" required>
+      <div style="display: flex; gap: 10px">
+      <button class="btnv" onclick="btnv()">voltar</button>
+      <button type="submit">Buscar</button>
+      </div>
+      <p id="p"></p>
+    </form>
+    <div class="btnc">
+    <button id="btn2" class="btnf" style="display: none;" onclick="btn2()">Fechamento</button>
+    <button id="btn3" class="btng" style="display: none;" onclick="btn3()">Manutenção</button>
+    </div>
+  </div>
+  <script>
+var fecha = {data:0}
+var gasto = {data:0}
+var dataf;
+document.getElementById("form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const datav = document.getElementById("data").value;
+    const [ano, mes, dia] = datav.split("-");
+    dataf = `${dia}/${mes}/${ano}`;
+    const dt = {
+        dataf: datav
+    };
+    const response = await fetch("/edp",{
+            method: "POST",
+            headers: {"Content-type": "application/json"},
+            body: JSON.stringify(dt)
+        });
+    const res = await response.json();
+        if (res.fech.length > 0){fecha = {...res.fech[0]}} else {
+          fecha [data] = 0;
+        };
+        if(res.gasto.length >0){gasto = {...res.gasto[0]}} else {
+          gasto [data] = 0;
+        };
+
+    if (fecha.data == datav || gasto.data == datav){
+      document.getElementById("p").innerHTML = `Foram encontradas na data: ${dataf}`;
+      
+    if (fecha.data == datav && gasto.data == datav){
+    
+
+        const btn3 = document.getElementById("btn3");
+        btn3.style.display = "block";
+        const btn2 = document.getElementById("btn2");
+        btn2.style.display = "block";
+
+    } else if (fecha.data == datav){
+        const btn2 = document.getElementById("btn2");
+        btn2.style.display = "block";
+        const btn3 = document.getElementById("btn3");
+        btn3.style.display = "none";
+
+    } else if (gasto.data == datav){
+        const btn3 = document.getElementById("btn3");
+        btn3.style.display = "block";
+        const btn2 = document.getElementById("btn2");
+        btn2.style.display = "none";
+
+    };
+      }else {
+      document.getElementById("p").innerHTML = `Nada encontrado na data: ${dataf}`;
+      const btn3 = document.getElementById("btn3");
+        btn3.style.display = "none";
+      const btn2 = document.getElementById("btn2");
+        btn2.style.display = "none";
+    };
+
+});
+function btnv(){
+  window.location.href = "/inicio"
+};
+
+    function btn2(){
+      sessionStorage.setItem("fecha", JSON.stringify(fecha));
+
+      window.location.href = "/editar-fechamento";
+    };
+
+    function btn3(){
+      sessionStorage.setItem("gasto", JSON.stringify(gasto));
+
+      window.location.href = "/editar-gasto";
+    };
+    
+
+  </script>
+</body>
+</html>

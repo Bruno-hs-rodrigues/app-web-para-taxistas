@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fechamento</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+      color: #2d3436;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 300px;
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    input {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2d3436;
+      box-shadow: 0 0 5px rgba(45,52,54,0.3);
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2d3436;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      background-color: #636e72;
+      transform: scale(1.05);
+    }
+
+    #mensagem {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: #000000;
+      min-height: 1.2em;
+    }
+
+    .salvar-btn {
+      margin-top: 20px;
+      background-color: #00b894;
+    }
+
+    .salvar-btn:hover {
+      background-color: #00775b;
+    }
+    .cancelar-btn {
+      margin-top: 20px;
+      background-color: #ce0000;
+    }
+
+    .cancelar-btn:hover {
+      background-color: #980101;
+      
+    }
+    .voltar-btn {
+      margin-top: 20px;
+      background-color: #555555;
+    }
+
+    .voltar-btn:hover {
+      background-color: #484848;
+      
+    }
+    .btnn{
+      display: flex;
+      gap: 20px;
+    }
+    
+  </style>
+</head>
+<body>
+    <h1>Fechamento</h1>
+    
+        
+  <form id="form">
+    <input type="number" name="kminicial" placeholder="KM inicial" required>
+    <input type="number" name="kmfinal" placeholder="KM final" required>
+    <input type="number" name="corridasd" placeholder="Corridas em Dinheiro" required>
+    <input type="number" name="corridasp" placeholder="Corridas em Pix" required>
+    <input type="number" name="vgasolina" placeholder="Valor de Gasolina" step="any" required>
+    <input type="number" name="dinheiro" placeholder="Total em Dinheiro" step="any" required>
+    <input type="number" name="pix" placeholder="Total em Pix" step="any" required>
+    <input type="date" name="data" required>
+    <button type="submit">Calcular</button>
+  </form>
+  <p id="mensagem"></p>
+  
+  <div class="btnn">
+    <button class="voltar-btn" onclick="btn3()">Voltar</button>
+  <button class="cancelar-btn" onclick="btn1()">Cancelar</button>
+  <button class="salvar-btn" onclick="btn2()">Salvar</button>
+  </div>
+  
+  <script>
+    let d = 0;
+    let form1 = {
+        kmperc: 0,
+        lk: 0,
+        tc: 0,
+        lc: 0,
+        vgasolina: 0,
+        lucro: 0,
+        dataf: 0,
+
+    };
+    
+    document.getElementById('form').addEventListener('submit', async function(e){
+      e.preventDefault();
+      
+         const kminicial = parseFloat(this.kminicial.value);
+         const kmfinal = parseFloat(this.kmfinal.value);
+         const corridasd = parseFloat(this.corridasd.value);
+         const corridasp = parseFloat(this.corridasp.value);
+         let vgasolina = parseFloat(this.vgasolina.value);
+         const dinheiro = parseFloat(this.dinheiro.value);
+         const pix = parseFloat(this.pix.value);
+         const data = this.data.value;
+
+         const kmperc =  kmfinal - kminicial;
+
+         let lucro = (dinheiro + pix) - vgasolina;
+         let lc = lucro / (corridasp + corridasd);
+         let lk = lucro / kmperc;
+         let tc = corridasd + corridasp;
+         lc = lc.toFixed(2);
+         lk = lk.toFixed(2);
+         vgasolina = vgasolina.toFixed(2);
+         lucro = lucro.toFixed(2);
+         const [ano, mes, dia] = data.split("-");
+         const dataf = `${dia}/${mes}/${ano}`;
+        const dataveri = {r:"", dataf: data};
+
+        const response = await fetch("/dt",{
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(dataveri)
+            });
+            const veri = await response.json();
+
+        if (veri.r == true) {
+            alert(veri.msg);
+            d = 0;
+        } else {
+        if (kmperc <= 0 || tc <= 0 || vgasolina < 0){
+            alert("ERRO, confira as informações")
+            d = 0;
+        } else if ( 0 < lucro){
+            
+      const mensagem = `KM Percorrido: ${kmperc}km | Lucro por KM: R$${lk} | Total de ${tc} corridas | Lucro por corrida: R$${lc} 
+      | Custo de gasolina: R$${vgasolina} | Lucro Total: R$${lucro} | Data:${dataf} |`;
+      document.getElementById('mensagem').innerText = mensagem;
+      d = 1; 
+      form1 = {
+        kmperc: kmperc,
+        lk: lk,
+        corridasp: corridasp,
+        corridasd: corridasd,
+        lc: lc,
+        vgasolina: vgasolina,
+        dinheiro: dinheiro,
+        pix: pix,
+        lucro: lucro,
+        dataf: data
+      };
+    };
+    };
+
+    });
+
+    function btn1(){
+        
+            document.getElementById("form").reset();
+            document.getElementById('mensagem').innerText = " ";
+            d = 0;
+    };
+
+    async function btn2(){ 
+
+        if (d == 1){
+            const response = await fetch("/ln",{
+                method: "POST",
+                headers: {"content-Type": "application/json"},
+                body: JSON.stringify(form1)
+            });
+            const veri = await response.json();
+            alert(veri.msg);
+            d = 0;
+    } else {alert("ERRO! Calcule primeiro")};
+    };
+    function btn3(){
+      if (d==1){
+        alert("Salve ou cancele primeiro!")
+      } else {window.location.href = "/inicio";}
+    }
+        
+  </script>
+</body>
+</html>

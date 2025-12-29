@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar fechamento</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f5f5f5; 
+      color: #2d3436;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .form1 {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 300px;
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    input {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #2d3436;
+      box-shadow: 0 0 5px rgba(45,52,54,0.3);
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2d3436;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      background-color: #636e72;
+      transform: scale(1.05);
+    }
+
+    #mensagem {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: #000000; 
+      min-height: 1.2em; 
+    }
+    .cancelar-btn {
+      margin-top: 20px;
+      background-color: #ce0000;
+    }
+
+    .cancelar-btn:hover {
+      background-color: #980101;
+      
+    }
+    .voltar-btn {
+      margin-top: 20px;
+      background-color: #555555;
+    }
+
+    .voltar-btn:hover {
+      background-color: #484848;
+      
+    }
+    .btnn{
+      display: flex;
+      gap: 20px;
+    }
+    .apagar{
+      display: none;
+      
+    }
+    .lbl{
+      display: block;
+    }
+    .ap {
+      margin-top: 20px;
+      background-color: #ce0000;
+      width: 100px;
+    }
+    .in{
+      width: 150px;
+    }
+
+    .ap:hover {
+      background-color: #980101;
+    }
+    form {
+      margin-top: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+      width: 300px;
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    
+  </style>
+</head>
+<body>
+    
+
+<form id="form" class="form1">
+  <h1 id="t"></h1>
+  <div class="input-group">
+    <label for="kmperc">KM Percorrido:</label>
+    <input type="number" id="kmperc" name="kmperc" placeholder="KM Percorrido" required>
+  </div>
+
+  <div class="input-group">
+    <label for="lk">Lucro por KM:</label>
+    <input type="number" id="lk" name="lk" placeholder="Lucro por KM" step="any" required>
+  </div>
+
+  <div class="input-group">
+    <label for="corridasp">Corridas em Pix:</label>
+    <input type="number" id="corridasp" name="corridasp" placeholder="Corridas em Pix" required>
+  </div>
+
+  <div class="input-group">
+    <label for="corridasd">Corridas em Dinheiro:</label>
+    <input type="number" id="corridasd" name="corridasd" placeholder="Corridas em Dinheiro" required>
+  </div>
+
+  <div class="input-group">
+    <label for="lc">Lucro por corrida:</label>
+    <input type="number" id="lc" name="lc" placeholder="Lucro por corrida" step="any" required>
+  </div>
+
+  <div class="input-group">
+    <label for="vgasolina">Valor de Gasolina:</label>
+    <input type="number" id="vgasolina" name="vgasolina" placeholder="Valor de Gasolina" step="any" required>
+  </div>
+
+  <div class="input-group">
+    <label for="dinheiro">Total em Dinheiro:</label>
+    <input type="number" id="dinheiro" name="dinheiro" placeholder="Total em Dinheiro" step="any" required>
+  </div>
+
+  <div class="input-group">
+    <label for="pix">Total em Pix:</label>
+    <input type="number" id="pix" name="pix" placeholder="Total em Pix" step="any" required>
+  </div>
+
+  <div class="input-group">
+    <label for="lucro">Lucro:</label>
+    <input type="number" id="lucro" name="lucro" placeholder="Lucro" step="any" required>
+  </div>
+
+  <button type="submit">Salvar edição</button>
+</form>
+
+<p id="mensagem">Confira os dados antes de salvar</p>
+
+<div class="btnn">
+  <button class="voltar-btn" onclick="btn3()">Voltar</button>
+  <button class="cancelar-btn" onclick="btn2()">Excluir Fechamento</button>
+</div>
+<form id="formm">
+<div class="apagar" id="apg">
+<label class="lbl" for="conf" >Escreva: "confirmo", para apagar o fechamento</label>
+<input class="in" type="text" id="conf" name="conf">
+<button type="button" onclick="btnv()">Cancelar</button>
+<button class="ap" type="submit">Apagar</button>
+</div>
+</form>
+  
+  <script>
+    let form1;
+    const fechat = sessionStorage.getItem("fecha");
+    const fecha = JSON.parse(fechat);
+    const data = fecha.data;
+
+    const [ano, mes, dia] = data.split("-");
+         const dataf = `${dia}/${mes}/${ano}`;
+
+    document.getElementById("t").innerHTML = `Fechamento:${dataf}`
+document.getElementById("kmperc").value = fecha.kmpercorrido;
+document.getElementById("lk").value = fecha.lucrokm;
+document.getElementById("corridasp").value = fecha.corridas_pix;
+document.getElementById("corridasd").value = fecha.corridas_dinheiro;
+document.getElementById("lc").value = fecha.lucro_corrida;
+document.getElementById("vgasolina").value = fecha.vgasolina;
+document.getElementById("dinheiro").value = fecha.dinheiro;
+document.getElementById("pix").value = fecha.pix;
+document.getElementById("lucro"). value = fecha.lucro;
+
+    document.getElementById('form').addEventListener('submit', async function(e){
+      e.preventDefault();
+      console.log(fecha)
+
+
+
+         const kmperc = parseFloat(this.kmperc.value);
+         const lk = parseFloat(this.lk.value);
+         const corridasp = parseFloat(this.corridasp.value);
+         const corridasd = parseFloat(this.corridasd.value);
+         const lc = parseFloat(this.lc.value);
+         let vgasolina = parseFloat(this.vgasolina.value);
+         const dinheiro = parseFloat(this.dinheiro.value);
+         const pix = parseFloat(this.pix.value);
+         const lucro = parseFloat(this.lucro.value);
+
+         form1 = {
+            kmperc: kmperc,
+            lk:lk,
+            corridasp: corridasp,
+            corridasd: corridasd,
+            lc: lc,
+            vgasolina: vgasolina,
+            dinheiro: dinheiro,
+            pix: pix,
+            lucro: lucro,
+            data: data
+         };
+         const response = await fetch("/ef", {
+           method: "POST",
+           headers: { "Content-Type": "application/json" },
+           body: JSON.stringify(form1)
+            });
+
+    const res = await response.json();
+
+    if (res.r == true){
+      alert(res.msg);
+    } else {
+      alert(res.msg);
+    };
+
+    });
+    document.getElementById('formm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const input = document.getElementById("conf").value;
+      if ( input == "confirmo"){
+        const v = {data: data};
+        const response = await fetch("/apf", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(v)
+        });
+
+        const res = await response.json();
+        if (res.r == true){
+          alert(res.msg + `${dataf}`);
+          window.location.href = "/editar";
+
+        } else {alert(res.msg)}
+
+      } else {alert("Verificação incorreta")};
+      });
+    function btn2() {
+      const v = document.getElementById("apg");
+      v.style.display = "block";
+      const v1 = document.getElementById("formm");
+      v1.style.display = "block";
+      
+    }
+    function btnv(){
+        const v = document.getElementById("apg");
+      v.style.display = "none";
+      const v1 = document.getElementById("formm");
+      v1.style.display = "none";
+    };
+    function btn3(){
+      window.location.href = "/editar";
+    };
+        
+  </script>
+</body>
+</html>

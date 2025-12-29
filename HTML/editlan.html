@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Manutenção</title>
+  <style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f2f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.box {
+  border: 1px solid #ccc;
+  padding: 25px;
+  width: 350px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+.box h1 {
+  margin-top: 0;
+  font-size: 24px;
+  color: #333;
+}
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 16px;
+  color: #000000;
+  text-align: left;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"] {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+.btnn {
+  display: flex;
+  gap: 15px;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.salvar-btn, .voltar-btn, .ap {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.salvar-btn {
+  background-color: #00b894;
+  margin-block: 10px;
+}
+.salvar-btn:hover {
+  background-color: #00775b;
+}
+
+.voltar-btn {
+  background-color: #555555;
+  width: 150px;
+}
+.voltar-btn:hover {
+  background-color: #484848;
+}
+
+.ap {
+  background-color: #ce0000;
+  width: 150px;
+  
+}
+.ap:hover {
+  background-color: #980101;
+}
+
+
+#formm {
+  margin-top: 20px;
+  text-align: left;
+}
+
+#formm label {
+  margin-bottom: 6px;
+}
+
+#formm input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+#formm .btnn {
+  margin: center;
+  
+}
+
+#formm .btnn button {
+  flex: 1;
+}
+#formm {
+    display: none;
+}
+</style>
+
+<div class="box">
+  <h1 id="t"></h1>
+
+  <form id="formLancamento">
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" name="nome" placeholder="Digite o nome" required>
+
+    <label for="valor">Valor gasto</label>
+    <input type="number" id="valor" name="valor" placeholder="Digite o valor" step="0.01" required>
+
+    <div class="btnn">
+      <button type="submit" class="salvar-btn">Salvar</button>
+    </div>
+  </form>
+  
+  <button class="voltar-btn" onclick="btn()">Voltar</button>
+  <button onclick="ap()" class="ap">Excluir</button>
+  
+  <form id="formm">
+    <label for="conf">Escreva: "confirmo", para apagar o manutenção</label>
+    <input type="text" id="conf" name="conf" placeholder="confirmo">
+
+    <div class="btnn">
+      <button type="button" onclick="btnv()" class="voltar-btn">Cancelar</button>
+      <button type="submit" class="ap">Apagar</button>
+      </div>
+    
+  </form>
+</div>
+
+
+  <script>
+    const gasto = sessionStorage.getItem("gasto");
+    const g = JSON.parse(gasto);
+
+    const dataf = g.data
+    const [ano, mes, dia] = dataf.split("-");
+    data = `${dia}/${mes}/${ano}`;
+
+    document.getElementById("t").innerHTML = `Lançamento: ${data} `;
+    document.getElementById("valor").value = g.valor
+    document.getElementById("nome").value = g.nome
+
+    document.getElementById("formLancamento").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        let v = document.getElementById("valor").value;
+        let n = document.getElementById("nome").value;
+        let form = {
+            nome: n,
+            valor: v,
+            data: dataf
+        };    
+        if (0 >= v || n.length < 0){
+            alert("ERRO! Informações invalidas")} else {
+
+        const response = await fetch("/eg",{
+            method: "POST",
+            headers: {"Content-type": "application/json"},
+            body: JSON.stringify(form)
+        });
+        const veri = await response.json();
+        if (veri.r == true){
+            alert(veri.msg);
+        } else {
+            alert(veri.msg);
+        };
+    };
+        
+    });
+        document.getElementById("formm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const data1 = {
+                data: dataf
+            };
+
+            const response = await fetch("/ag",{
+                method: "POST",
+                headers: {"Content-type": "application/json"},
+                body: JSON.stringify(data1)
+            });
+            const r = await response.json();
+            const v = document.getElementById("conf").value;
+
+            if (v == "confirmo"){
+            if (r.r == true){
+            alert(r.msg + `${data}`) ;
+            window.location.href = "/editar";
+        } else {
+            alert(r.msg);
+        };
+        } else { alert("Verificação incorreta")};
+    });
+
+    function ap(){
+        const v = document.getElementById("formm");
+        v.style.display = "block";
+
+    };
+    function btn(){
+        window.location.href = "/editar"
+    };
+      function btnv(){
+        const v = document.getElementById("formm");
+        v.style.display = "none";
+      }
+
+    
+  </script>
+</body>
+</html>

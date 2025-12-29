@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análise</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: #f5f5f5;
+      padding: 30px 20px;
+      color: #2d3436;
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .form-analise {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 300px;
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    label {
+      font-size: 15px;
+      color: #0b0b0b;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #2d3436;
+      box-shadow: 0 0 5px rgba(45,52,54,0.3);
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .btn-voltar {
+      background-color: #555555;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .btn-voltar:hover {
+      background-color: #3d3d3d;
+      transform: scale(1.05);
+    }
+
+    .btn-analisar {
+      background-color: #00b894;
+      color: #fff;
+    }
+    .btn-analisar:hover {
+      background-color: #009e7d;
+      transform: scale(1.05);
+    }
+
+    .resultado {
+      width: 100%;
+      max-width: 900px;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 30px;
+    }
+
+    .resultado h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #2d3436;
+    }
+
+    .resultado ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      list-style: none;
+      padding: 0;
+    }
+
+    .resultado li {
+      background: #fdfdfd;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .resultado li:hover {
+      transform: translateY(-4px);
+    }
+
+    .resultado li span.valor {
+      display: block;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #00b894;
+    }
+
+    /* Seção manutenção */
+    .manutencao-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .manutencao-card {
+      background: #fff8f2;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s;
+    }
+
+    .manutencao-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .manutencao-card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: #d35400;
+    }
+
+    .manutencao-card p {
+      margin-bottom: 4px;
+    }
+
+    .manutencao-total {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      color: #e74c3c;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>Análise de Período</h1>
+
+  <form class="form-analise" id="form">
+    <div>
+      <label for="data1">Data Inicial</label>
+      <input type="date" id="data1" name="data1" required>
+    </div>
+
+    <div>
+      <label for="data2">Data Final</label>
+      <input type="date" id="data2" name="data2" required>
+    </div>
+    <button type="submit" class="btn-analisar">Analisar</button>
+    <button class="btn-voltar" type="button" onclick="voltar()">Voltar</button>
+  </form>
+
+  <h1 id="t"></h1>
+  <div class="resultado" id="resultado"></div>
+  <div class="resultado" id="manutencao"></div>
+
+  <script>
+    document.getElementById('form').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const d1 = document.getElementById("data1").value;
+      const d2 = document.getElementById("data2").value;
+
+      const [ano, mes, dia] = d1.split("-");
+      const data1 = `${dia}/${mes}/${ano}`
+
+      const [a, m, d] = d2.split("-");
+      const data2 = `${d}/${m}/${a}`
+
+      const form = { data1: d1, data2: d2 };
+
+      const response = await fetch("/an",{
+          method: "POST",
+          headers: {"Content-type": "application/json"},
+          body: JSON.stringify(form)
+      });
+
+      const r = await response.json();
+
+      if (r.r === false){
+          alert(r.msg)
+      } else {
+
+          const n = document.getElementById("resultado");
+          n.style.display = "block";
+        document.getElementById("t").innerHTML = `Período de: ${data1} a ${data2}`
+
+        const f = {...r.dados[0]};
+        const tc = f.tcd;
+        const tp = f.tcp;
+        const tt = tc + tp;
+        const t = f.tlu;
+        const k = f.tkmp
+        const tkk = t/k;
+        const tk = tkk.toFixed(2);
+        const tott = t / tt;
+        const tot = tott.toFixed(2)
+
+
+        document.getElementById("resultado").innerHTML = `
+          <h2>Total Fechamento</h2>
+          <ul>
+            <li><span class="valor">${f.tkmp} KM</span>KM Percorridos</li>
+            <li><span class="valor">R$${tk}</span>Lucro por KM</li>
+            <li><span class="valor">${f.tcp}</span>Corridas Pix</li>
+            <li><span class="valor">${f.tcd}</span>Corridas Dinheiro</li>
+            <li><span class="valor">R$${tot}</span>Lucro Corridas</li>
+            <li><span class="valor">R$${f.tvg}</span>Gasto Gasolina</li>
+            <li><span class="valor">R$${f.tdi}</span>Total em Dinheiro</li>
+            <li><span class="valor">R$${f.tpi}</span>Total em Pix</li>
+            <li><span class="valor">R$${f.tlu}</span>Lucro Final</li>
+          </ul>`;
+
+        if (r.manutencao && r.manutencao.length > 0) {
+          let totalManutencao = 0;
+          let cards = r.manutencao.map(m => {
+            totalManutencao += m.valor;
+            const [ano, mes, dia] = m.data.split("-");
+            const dataf = `${dia}/${mes}/${ano}`;
+
+            return `
+              <div class="manutencao-card">
+                <h3>${m.nome}</h3>
+                <p><b>Data:</b> ${dataf}</p>
+                <p><b>Valor:</b> R$${m.valor}</p>
+              </div>
+            `;
+          }).join("");
+
+          document.getElementById("manutencao").innerHTML = `
+            <h2>Gastos com Manutenção</h2>
+            <div class="manutencao-cards">
+              ${cards}
+            </div>
+            <div class="manutencao-total">Total: R$${totalManutencao}</div>
+          `;
+        };
+      };
+    });
+
+    function voltar() {
+      window.location.href = "/inicio";
+    }
+  </script>
+
+</body>
+</html>
